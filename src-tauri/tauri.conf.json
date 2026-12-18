@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FlowForge",
+  "version": "0.1.0",
+  "identifier": "com.flowforge.studio",
+  "build": {
+    "frontendDist": "../frontend/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "FlowForge",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 960,
+        "minHeight": 600,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
+    "publisher": "FlowForge",
+    "copyright": "Copyright © 2026 FlowForge",
+    "category": "DeveloperTool",
+    "shortDescription": "Visual workflow automation studio",
+    "longDescription": "FlowForge is a local-first visual workflow automation studio with a Rust execution engine, a node-based editor, execution monitoring and an extensible node library.",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false
+      }
+    }
+  }
+}

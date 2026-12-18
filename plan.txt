@@ -1,0 +1,262 @@
+FLOWFORGE
+GELİŞTİRME PLANI
+Visual Workflow Automation Studio
+
+
+Proje hedefi
+Kullanıcıların kod yazmadan veya gerektiğinde küçük kod parçaları ekleyerek görsel otomasyon iş akışları oluşturabildiği, bu iş akışlarını yerel bilgisayarda güvenilir biçimde çalıştırabildiği ve her adımı izleyip hata ayıklayabildiği profesyonel bir masaüstü uygulaması geliştirmek.
+
+1. Ürün tanımı ve hedefler
+FlowForge; node tabanlı görsel bir editör, Rust tabanlı workflow execution engine ve genişletilebilir node/plugin sistemi etrafında tasarlanan bağımsız bir masaüstü otomasyon aracıdır. n8n ve Node-RED gibi araçların görsel akış yaklaşımından yararlanır; ancak ilk sürümde yerel kullanım, geliştirici deneyimi ve güvenilir yürütme önceliklidir.
+Temel kullanıcı akışı
+Kullanıcı yeni bir workflow oluşturur veya bir şablon seçer.
+Canvas üzerine node'ları sürükleyip bırakır ve bağlantıları kurar.
+Her node'un ayarlarını ve giriş/çıkış portlarını yapılandırır.
+Workflow doğrulanır; eksik bağlantılar ve geçersiz ayarlar gösterilir.
+Kullanıcı workflow'u çalıştırır, duraklatır veya iptal eder.
+Çalıştırma sırasında node durumlarını, logları ve veri çıktısını inceler.
+Workflow kaydedilir; daha sonra yeniden açılabilir, çoğaltılabilir veya dışa aktarılabilir.
+Ürün ilkeleri
+Local-first: Workflow tanımları, ayarlar ve geçmiş kayıtları yerel bilgisayarda saklanır.
+Visual-first: Temel otomasyonlar kod yazmadan kurulabilir.
+Extensible: Node türleri ve entegrasyonlar plugin mimarisiyle genişletilebilir.
+Observable: Her node çalıştırmasının durumu, süresi, logları ve veri çıktısı incelenebilir.
+Reliable: Hatalar kontrollü yönetilir; iptal, zaman aşımı ve tekrar deneme davranışları tanımlıdır.
+Safe-by-default: Dosya, ağ ve kod çalıştırma yetkileri açıkça sınırlandırılır.
+2. Teknik mimari ve teknoloji seçimi
+
+Mimari sınırlar
+React Flow yalnızca görsel editör katmanı olacak; yürütme mantığı frontend'e taşınmayacak.
+Workflow tanımı, canvas koordinatlarından ve UI durumundan bağımsız bir domain modeli olarak tutulacak.
+Frontend ile Rust backend arasındaki iletişim sürümlenmiş ve tipli komut/event sözleşmeleri üzerinden yapılacak.
+Node implementasyonları ortak bir arayüzü uygulayacak; engine belirli node türlerine özel kod içermeyecek.
+Uzun süren execution işlemleri UI thread'ini bloke etmeyecek.
+3. Sistem bileşenleri
+
+4. Geliştirme fazları
+Faz 1 – Project Foundation
+Amaç: Tauri, React ve Rust tabanlı uygulama iskeletini ve geliştirme standartlarını kurmak.
+Tauri 2 + React + TypeScript projesini oluşturma.
+Rust backend modüllerini ve ortak hata tiplerini tanımlama.
+SQLite bağlantısı, migration altyapısı ve SQLx yapılandırması.
+Frontend/backend ortak DTO ve event sözleşmelerini belirleme.
+Uygulama ayarları, loglama ve panic/error yakalama altyapısı.
+Lint, format, test ve build komutlarını standartlaştırma.
+Kabul kriterleri
+Windows 11 üzerinde uygulama açılır ve kapanır.
+Frontend ile Rust arasında örnek komut ve event iletişimi çalışır.
+SQLite verisi uygulama yeniden başlatıldığında korunur.
+Temel birim testleri ve CI dışı yerel doğrulama komutları çalışır.
+Faz 2 – UI Design System ve uygulama kabuğu
+Amaç: Tutarlı ve profesyonel bir masaüstü arayüzü oluşturmak.
+Sol navigasyon, üst toolbar, içerik alanı ve alt durum çubuğu.
+Dashboard, Workflow Editor, Node Library, Executions, Templates ve Settings ekranları.
+Buton, input, select, modal, tooltip, toast ve context menu bileşenleri.
+Açık/koyu tema altyapısı ve kullanıcı tercihleri.
+Boş durum, yükleniyor, hata ve başarı durumlarının tasarımı.
+Klavye kısayolları ve erişilebilir temel etkileşimler.
+Kabul kriterleri
+Tüm ana ekranlar aynı tasarım sistemini kullanır.
+Pencere boyutu değiştiğinde paneller kullanılabilir kalır.
+Uzun işlemler sırasında arayüz yanıt vermeye devam eder.
+Faz 3 – Visual Node Editor
+Amaç: Kullanıcının workflow grafiğini görsel olarak oluşturmasını ve düzenlemesini sağlamak.
+React Flow entegrasyonu ve özel node bileşenleri.
+Node sürükleme, bırakma, seçme, silme ve çoğaltma.
+Typed input/output portları ve bağlantı doğrulama geri bildirimi.
+Zoom, pan, minimap, grid ve fit-to-view.
+Çoklu seçim, kopyala/yapıştır ve klavye kısayolları.
+Undo/redo için komut veya işlem geçmişi.
+Node gruplama ve açıklama/annotation alanları.
+Sağ properties panelinde node yapılandırma formu.
+Kabul kriterleri
+Node'lar canvas üzerinde düzenlenebilir.
+Geçersiz port bağlantıları kullanıcıya açıkça gösterilir.
+Undo/redo node ve edge işlemlerini doğru geri alır.
+Canvas görünümü workflow domain modelinden ayrı tutulur.
+Faz 4 – Workflow Data Model ve Persistence
+Amaç: Görsel grafiği sürümlenebilir, doğrulanabilir ve çalıştırılabilir bir veri formatına dönüştürmek.
+Workflow, Node, Port, Edge ve NodeConfig domain modelleri.
+Workflow schema version alanı ve migration stratejisi.
+Serde ile JSON serialization/deserialization.
+Node türü ve yapılandırma şeması doğrulaması.
+SQLite üzerinde workflow CRUD işlemleri.
+Otomatik kaydetme ve kaydedilmemiş değişiklik göstergesi.
+Workflow JSON import/export ve bozuk dosya hata raporlaması.
+Örnek workflow ve şablon formatı.
+Kabul kriterleri
+Workflow kapatılıp yeniden açıldığında aynı grafik geri yüklenir.
+Desteklenmeyen schema sürümleri güvenli şekilde reddedilir veya yükseltilir.
+Import/export round-trip testleri geçer.
+Faz 5 – Workflow Execution Engine
+Amaç: Workflow grafiğini güvenilir biçimde yürüten Rust tabanlı motoru geliştirmek.
+Graph parser ve graph validator.
+DAG/topolojik sıralama ve bağımlılık çözümleme.
+Node registry ve ortak node execution trait'i.
+Execution ID, context, input/output envelope ve metadata modeli.
+Sıralı yürütme ve güvenli paralel node yürütme.
+Node timeout, workflow cancellation ve hata yayılımı.
+Retry politikası ve kontrollü hata yakalama.
+Execution state machine: queued, running, succeeded, failed, skipped, cancelled.
+Node çıktılarının downstream node'lara aktarılması.
+Execution event'lerinin frontend'e stream edilmesi.
+Kabul kriterleri
+Basit A → B → C workflow'u doğru sırayla çalışır.
+Bağımsız node'lar tanımlı paralellik sınırları içinde çalışabilir.
+Hatalı node workflow durumunu doğru biçimde etkiler.
+İptal ve timeout işlemleri kontrollü tamamlanır.
+Execution motoru UI katmanından bağımsız test edilebilir.
+Faz 6 – Built-in Node Library
+Amaç: Günlük otomasyonları gerçekleştirecek temel node koleksiyonunu sunmak.
+Trigger: Manual Trigger ve başlangıç girdisi.
+File: Read File, Write File, List Directory, Move/Copy File.
+Data: JSON Parse, JSON Transform, Set Variable, Merge, Filter.
+Logic: If, Switch, Loop, Delay.
+HTTP: HTTP Request ve Response Parser.
+Utility: Date/Time, String, Number ve UUID işlemleri.
+Database: İlk aşamada SQLite sorgu node'ları; diğer veritabanları sonraki genişletme.
+Her node için input/output schema, açıklama, örnek ve hata mesajları.
+Kabul kriterleri
+Her node tek başına birim testlerine sahiptir.
+Node ayarları UI'da schema üzerinden oluşturulabilir.
+Node çıktıları standart veri zarfı formatına uyar.
+Faz 7 – Execution Monitor ve Debugging
+Amaç: Kullanıcının workflow çalışmasını adım adım gözlemlemesini ve hataları bulmasını sağlamak.
+Canlı node durum renkleri ve execution progress.
+Node bazlı başlangıç/bitiş zamanı ve süre ölçümü.
+Her node için input/output data inspector.
+Filtrelenebilir log paneli ve hata ayrıntıları.
+Node seviyesinde yeniden çalıştırma ve mümkünse adım adım çalışma.
+Execution geçmişi, filtreleme ve detay sayfası.
+Hatalı node'a canvas üzerinde otomatik odaklanma.
+Log seviyeleri ve hassas verileri maskeleme seçenekleri.
+Kabul kriterleri
+Execution sırasında UI durumları backend event'leriyle tutarlı kalır.
+Geçmiş execution tekrar incelenebilir.
+Büyük çıktıların görüntülenmesi arayüzü kilitlemez.
+Faz 8 – Scripting ve Runtime Adapters
+Amaç: İleri seviye kullanıcıların workflow içine kontrollü Python ve JavaScript kodu ekleyebilmesini sağlamak.
+Python ve JavaScript Code node tasarımı.
+Node giriş verisini runtime'a aktarma ve sonucu geri alma.
+Çalışma süresi, bellek ve çıktı boyutu limitleri.
+Runtime başlatma, hata ve kapanış yönetimi.
+Bağımlılık ve paket erişimi politikası.
+İşlem iptali ve timeout desteği.
+Script logları ve stack trace gösterimi.
+Kabul kriterleri
+Script node'ları ana uygulama sürecinden ayrı çalışır.
+Varsayılan çalışma modu kısıtlı yetkilere sahiptir.
+Dosya ve ağ erişimi açık izin/politika olmadan verilmez.
+Faz 9 – Plugin Architecture
+Amaç: Üçüncü taraf veya kullanıcı tarafından geliştirilen node paketlerinin sisteme eklenmesini sağlamak.
+Plugin manifest ve sürüm formatı.
+Node registration API.
+Plugin discovery ve enable/disable yönetimi.
+Plugin uyumluluk ve API sürümü kontrolü.
+Plugin ayarları ve secret/config yönetimi.
+Plugin logları ve hata izolasyonu.
+Örnek bir geliştirici plugin'i ve SDK dokümantasyonu.
+Kabul kriterleri
+Plugin devre dışı bırakıldığında workflow verisi kaybolmaz.
+Uyumsuz plugin güvenli biçimde yüklenmez.
+Plugin node'ları built-in node'larla aynı execution sözleşmesini kullanır.
+Faz 10 – Templates, Import/Export ve Kullanılabilirlik
+Amaç: Uygulamanın tekrar kullanılabilir workflow'larla daha kolay benimsenmesini sağlamak.
+Hazır workflow şablonları.
+Workflow duplicate ve version history.
+JSON tabanlı import/export.
+Workflow açıklaması, etiket ve arama.
+İlk kullanım rehberi ve örnek projeler.
+Kısayol listesi ve yardım ekranı.
+Kabul kriterleri
+Örnek şablonlar temiz kurulumda kullanılabilir.
+Export edilen workflow başka bir kurulumda içe aktarılabilir.
+Faz 11 – Kalite, Güvenlik ve Performans
+Amaç: Uygulamayı kararlı, güvenli ve gerçek kullanımda dayanıklı hale getirmek.
+Rust unit ve integration test kapsamının artırılması.
+Frontend component ve state testleri.
+Playwright ile kritik kullanıcı akışlarının E2E testleri.
+Bozuk workflow, döngü, eksik node ve hatalı config testleri.
+Büyük grafikte canvas performans ölçümü.
+Uzun süren execution ve yüksek log hacmi testleri.
+Dosya erişim izinleri ve path traversal kontrolleri.
+Script runtime izolasyonu ve kaynak limitleri.
+SQLite backup/restore ve veri bütünlüğü testleri.
+Crash recovery ve yarım kalan execution kayıtlarının yönetimi.
+Kabul kriterleri
+Kritik akışlar otomatik testlerle doğrulanır.
+Uygulama kapanıp açıldığında workflow verisi bozulmaz.
+İzin verilmeyen dosya erişimleri engellenir.
+Performans darboğazları ölçülüp giderilir.
+Faz 12 – Paketleme ve Release Hazırlığı
+Amaç: Yerel kullanım için kurulabilir ve tekrarlanabilir Windows sürümü hazırlamak.
+Tauri Windows build ve installer yapılandırması.
+Uygulama ikonları, sürüm bilgisi ve metadata.
+Temiz Windows ortamında kurulum testi.
+Veri dizini ve kullanıcı ayarlarının doğru yönetimi.
+Log ve hata raporu konumlarının belgelenmesi.
+Release checklist ve bilinen sorunlar dokümanı.
+Kabul kriterleri
+Kurulum paketi temiz Windows 11 ortamında açılır.
+Uygulama güncelleme/yeniden kurulumunda kullanıcı verisi korunur.
+Release notları ve kullanım dokümantasyonu hazırdır.
+5. Node sistemi ve veri sözleşmesi
+Her node; benzersiz bir type kimliği, sürümü, port tanımları, yapılandırma şeması ve execution implementasyonu içermelidir. Engine, node türünü registry üzerinden çözümlemeli ve node'a standart ExecutionContext ile input verisini sağlamalıdır.
+
+6. Güvenlik ve güvenilirlik gereksinimleri
+Workflow dosya işlemleri kullanıcı tarafından belirlenen izinli çalışma alanlarıyla sınırlandırılabilmelidir.
+HTTP node'larında istek hedefleri ve hassas başlıklar loglarda maskelenmelidir.
+Script node'ları varsayılan olarak ayrı süreçte ve kısıtlı yetkilerle çalışmalıdır.
+Kullanıcıya ait token, parola ve API anahtarları workflow JSON'una düz metin olarak yazılmamalıdır.
+Execution için maksimum süre, eşzamanlı node sayısı ve çıktı boyutu sınırları bulunmalıdır.
+Kullanıcı iptal ettiğinde alt süreçler de kontrollü biçimde sonlandırılmalıdır.
+Plugin'ler güvenilir kaynak ve izin politikası olmadan otomatik etkinleştirilmemelidir.
+Workflow import edilirken path, schema, boyut ve beklenmeyen alan kontrolleri yapılmalıdır.
+7. Test stratejisi
+
+8. İlk sürüm kapsamı ve sonraki genişletmeler
+MVP – İlk kullanılabilir sürüm
+Tauri + React + Rust temel uygulaması.
+Canvas üzerinde node ekleme, bağlama ve yapılandırma.
+Workflow JSON modeli ve SQLite kaydı.
+Graph validation ve temel DAG execution engine.
+Manual Trigger, File, Data, Logic ve HTTP node'larının temel sürümü.
+Execution monitor, log ve node output inspector.
+Workflow import/export.
+V1.0 – Olgun masaüstü ürünü
+Undo/redo, gelişmiş node UX ve template library.
+Retry, timeout, cancellation ve execution history.
+Python/JavaScript runtime adaptörleri.
+Plugin API ve örnek plugin.
+Gelişmiş test, güvenlik ve performans iyileştirmeleri.
+Windows installer ve kullanıcı dokümantasyonu.
+Gelecek sürümler – Şimdilik kapsam dışı
+Bulut üzerinde workflow çalıştırma ve SaaS altyapısı.
+Kullanıcı hesabı, abonelik ve ödeme sistemi.
+Takım çalışması ve uzaktan workflow paylaşımı.
+Merkezi plugin marketplace.
+Hosted deployment ve yönetilen servisler.
+9. Kabul kriterleri ve Definition of Done
+Her özellik için otomatik test veya belgelenmiş manuel doğrulama bulunur.
+Kullanıcı arayüzü loading, empty, success ve error durumlarını kapsar.
+Backend hataları kullanıcıya anlaşılır biçimde iletilir ve teknik loglarda ayrıntı korunur.
+Veri modeli sürümlenmiştir ve geriye dönük uyumluluk stratejisi tanımlıdır.
+Workflow import/export round-trip testi geçer.
+Execution cancellation, timeout ve failure senaryoları doğrulanır.
+Kritik dosya ve script işlemleri güvenlik sınırlarına tabidir.
+Uygulama temiz Windows 11 ortamında kurulup çalıştırılabilir.
+README, mimari karar kayıtları ve kullanıcı rehberi günceldir.
+10. Önerilen geliştirme sırası
+
+11. Nihai ürün hedefi
+FlowForge v1.0; kullanıcıların görsel olarak workflow tasarlayabildiği, bu workflow'ları yerel bilgisayarda Rust execution engine üzerinden çalıştırabildiği, node bazında veri ve log inceleyebildiği, hataları ayıklayabildiği ve sistemi yeni node/plugin türleriyle genişletebildiği tamamlanmış bir Windows masaüstü uygulaması olmalıdır.
+Projenin teknik değeri yalnızca bir node editörü sunmasından değil; graph modelleme, scheduler, asenkron yürütme, veri aktarımı, süreç izolasyonu, plugin mimarisi, persistence ve test altyapısını tek bir tutarlı üründe birleştirmesinden gelecektir.
+12. Geliştirme sırasında dikkat edilecek kararlar
+Execution engine'i UI'dan bağımsız bir Rust crate olarak tasarlamak, ileride CLI veya farklı arayüzlerle yeniden kullanımı kolaylaştırır.
+İlk sürümde karmaşık distributed execution veya cloud queue sistemi geliştirmemek; yerel ve güvenilir yürütmeye odaklanmak.
+Döngüleri DAG yürütme modeline eklerken açık loop node semantiği kullanmak; genel grafikte kontrolsüz döngüye izin vermemek.
+Node input/output verilerini tipli ve boyut sınırları olan standart bir envelope ile taşımak.
+Plugin ve script desteğini, güvenlik ve izin modeli tasarlanmadan önce açmamak.
+Önce az sayıda ama kaliteli built-in node geliştirmek; node sayısını kalite ve test kapsamı pahasına artırmamak.
+Her faz sonunda çalışan bir dikey dilim (vertical slice) bırakmak ve regresyon testlerini korumak.
+Not: Bu belge ürün ve mühendislik yol haritasıdır. Kesin süre tahmini içermez; geliştirme süresi ekip kapasitesi, kapsam kararları ve teknik doğrulama sonrasında planlanmalıdır.

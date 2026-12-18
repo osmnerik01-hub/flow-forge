@@ -1,0 +1,2 @@
+533dda9b4b59de7e83529ed83f27c3c8f113bbba062de588bf759c9ca5ac9dd6  FlowForge_0.1.0_x64-portable.zip
+45763cb660233d89e03f3d8091f08553bd070ef3853c01cb35c65032bbdc55ee  FlowForge_0.1.0_x64-setup.exe

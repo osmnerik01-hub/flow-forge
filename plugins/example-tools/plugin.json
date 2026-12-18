@@ -1,0 +1,16 @@
+{
+  "id": "example-tools",
+  "name": "Example Tools",
+  "version": "0.1.0",
+  "api_version": 1,
+  "description": "Example developer plugin bundled with FlowForge. Disabled until enabled from the plugin commands.",
+  "author": "FlowForge",
+  "nodes": [
+    {
+      "type_id": "example.greet",
+      "name": "Greeting",
+      "description": "Builds a greeting from the input name.",
+      "handler": "nodes/greet.js"
+    }
+  ]
+}

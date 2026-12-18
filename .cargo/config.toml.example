@@ -1,0 +1,17 @@
+# Example local toolchain configuration for Windows GNU builds.
+#
+# Copy this file to .cargo/config.toml (git-ignored) and replace the
+# placeholder paths with the MinGW-w64 bin directory on your machine.
+# Use forward slashes in paths.
+
+[target.x86_64-pc-windows-gnu]
+linker = "C:/path/to/mingw64/bin/gcc.exe"
+rustflags = [
+  "-C",
+  "dlltool=C:/path/to/mingw64/bin/dlltool.exe",
+]
+
+[env]
+CC = "C:/path/to/mingw64/bin/gcc.exe"
+AR = "C:/path/to/mingw64/bin/ar.exe"
+RANLIB = "C:/path/to/mingw64/bin/ranlib.exe"

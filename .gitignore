@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+/target/
+/frontend/dist/
+/src-tauri/gen/
+
+# Test and coverage artifacts
+/frontend/test-results/
+/frontend/playwright-report/
+/frontend/blob-report/
+/frontend/coverage/
+/coverage/
+
+# Local machine-specific configuration
+/.cargo/config.toml
+
+# Local environment and editor files
+.env
+.env.*
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
